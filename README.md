@@ -133,7 +133,7 @@ Edit the code in each mobile app's own `src/` (for example `jaathiya-vaartalu-re
 
 Each project has its own workflow in `.github/workflows/`. It runs on a push to `main` or `feature/*` that changes that project (web builds also run on pull requests), or by hand from **Actions → Run workflow**.
 
-| Workflow | Builds | Download from the run's Artifacts |
+| Workflow | Builds | Artifacts (main only; mobile builds are also released) |
 |---|---|---|
 | `jaathiya-vaartalu-reporter-mobile-android.yml` – Reporter mobile – Android | `jaathiya-vaartalu-reporter-mobile/` | `jv-reporter-apk` (app-release.apk) |
 | `jaathiya-vaartalu-reporter-mobile-ios.yml` – Reporter mobile – iOS | `jaathiya-vaartalu-reporter-mobile/` | `jv-reporter-ios-simulator`; manual runs also `jv-reporter-ios-device` (.ipa) |
@@ -142,6 +142,8 @@ Each project has its own workflow in `.github/workflows/`. It runs on a push to 
 | `jaathiya-vaartalu-studio-mobile-android.yml` – Studio (E-paper) mobile – Android | `jaathiya-vaartalu-studio-mobile/` | `jv-studio-apk` (app-release.apk) |
 | `jaathiya-vaartalu-studio-mobile-ios.yml` – Studio (E-paper) mobile – iOS | `jaathiya-vaartalu-studio-mobile/` | `jv-studio-ios-simulator`; manual runs also `jv-studio-ios-device` (.ipa) |
 | `jaathiya-vaartalu-web.yml` – Web app – build | `jaathiya-vaartalu-web/` | `jv-web` (static site) |
+
+**Releases (mobile apps, `main` only).** After a successful build on `main` with the production server, each mobile workflow publishes the file as a GitHub Release (`.github/scripts/release.sh`): `jv-<app>-android.apk`, `jv-<app>-ios-simulator.zip` and, from manual iPhone builds, `jv-<app>-ios.ipa`, tagged `<app>-<platform>-<YYYYMMDD>-<run>-<attempt>`. Anyone can download releases without a GitHub account; the newspaper website's **Downloads** page lists them by date. Builds of other branches, and manual runs pointed at another server, are not released. Artifacts are uploaded for `main` only, and `cleanup-branch-artifacts.yml` deletes other branches' artifacts every night (or by hand).
 
 API URL: a manual run can take one as input. Otherwise the mobile builds use production (`https://jaathiya-vaartalu-studio-app.onrender.com`, `PROD_API` in `src/config.js`) and the web build uses the same site that hosts it.
 
@@ -159,7 +161,7 @@ iOS: the `-ios.yml` workflows build for the iOS Simulator on every push (no Appl
 
 Or pick one of these. All three are free. Examples use `jaathiya-vaartalu-reporter-mobile`; swap in `jaathiya-vaartalu-admin-mobile` for the Admin app or `jaathiya-vaartalu-studio-mobile` for the Studio app.
 
-**A. GitHub Actions (no tools on your PC).** Push this folder to a GitHub repo. Open **Actions → Reporter mobile – Android** (or **Admin mobile – Android**, **Studio (E-paper) mobile – Android**) **→ Run workflow**, enter your API URL, and wait about 15–25 minutes. Download the artifact from the finished run, unzip it, and install `app-release.apk` on the phone (allow "Install unknown apps"). Public repos build free; private repos use the free monthly minutes.
+**A. GitHub Actions (no tools on your PC).** Push this folder to a GitHub repo. Open **Actions → Reporter mobile – Android** (or **Admin mobile – Android**, **Studio (E-paper) mobile – Android**) **→ Run workflow**, enter your API URL, and wait about 15–25 minutes. Builds of `main` appear under **Releases** (and on the newspaper website's Downloads page): download `jv-<app>-android.apk` and install it on the phone (allow "Install unknown apps"). Public repos build free; private repos use the free monthly minutes.
 
 **B. Expo EAS cloud build.** Needs a free Expo account.
 ```bash

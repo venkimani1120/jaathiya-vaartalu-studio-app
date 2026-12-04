@@ -58,7 +58,7 @@ Plain `http` to a computer on the local network is allowed on both platforms (An
 | iOS Simulator | `.github/workflows/jaathiya-vaartalu-admin-mobile-ios.yml` ("Admin mobile – iOS") | `jv-admin-ios-simulator`: unzip and drag onto the iOS Simulator in Xcode |
 | iPhone | the same iOS workflow, run by hand with **iOS device build** = `preview` or `testflight` | `jv-admin-ios-device`: `.ipa`, signed on Expo EAS |
 
-The builds run on every push to `main` or `feature/**` that changes this folder. The iPhone build is the exception: it runs only by hand, because each build uses Expo EAS credits. A manual run can also take an API URL.
+The builds run on every push to `main` or `feature/**` that changes this folder. Builds of `main` (with the production server) are also published as GitHub Releases (`jv-admin-android.apk`, `jv-admin-ios-simulator.zip`, `jv-admin-ios.ipa`), which anyone can download, and only `main` keeps artifacts. The iPhone build is the exception: it runs only by hand, because each build uses Expo EAS credits. A manual run can also take an API URL.
 
 The iPhone build needs some one-time setup: an Apple Developer account, the repository secret `EXPO_TOKEN`, and, from `jv-mobile/` after `./setup.sh`, running `npx eas-cli init` and `npx eas-cli credentials -p ios` once. The full steps are at the top of the iOS workflow.
 

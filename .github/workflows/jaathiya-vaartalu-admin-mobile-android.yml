@@ -2,7 +2,8 @@
 # Runs on every push to main or feature/* that changes jaathiya-vaartalu-admin-mobile/, or manually:
 # GitHub repo -> Actions -> "Admin mobile – Android" -> Run workflow (optionally enter an API URL).
 # API URL used: the manual input, else the production server https://jaathiya-vaartalu-studio-app.onrender.com (jaathiya-vaartalu-admin-mobile/src/config.js).
-# Download it: open the finished run -> Artifacts -> jv-admin-apk (a zip containing app-release.apk, signed with the
+# Builds of main are published as releases (Releases -> jv-admin-android.apk), which anyone can download; the run's
+# Artifacts -> jv-admin-apk (a zip containing app-release.apk, signed with the
 # debug key, for testing only). The iOS builds are in jaathiya-vaartalu-admin-mobile-ios.yml.
 name: Admin mobile – Android
 on:
@@ -17,6 +18,9 @@ on:
         default: "https://jaathiya-vaartalu-studio-app.onrender.com"
 env:
   EXPO_PUBLIC_API_URL: ${{ inputs.api_url || 'https://jaathiya-vaartalu-studio-app.onrender.com' }}
+# Releases are made with the workflow's own token
+permissions:
+  contents: write
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -44,7 +48,17 @@ jobs:
       - name: Build release APK (signed with the debug key, for testing only)
         working-directory: jaathiya-vaartalu-admin-mobile/jv-mobile/android
         run: ./gradlew assembleRelease --no-daemon
+      # Artifacts are kept for main only (cleanup-branch-artifacts.yml deletes other branches' ones)
       - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
         with:
           name: jv-admin-apk
           path: jaathiya-vaartalu-admin-mobile/jv-mobile/android/app/build/outputs/apk/release/app-release.apk
+      # Only builds of main with the production server become releases (anyone can download those, from the
+      # website's Downloads page); a manual run pointed at another server is not released.
+      - name: Publish as a release (main only)
+        if: github.ref == 'refs/heads/main' && env.EXPO_PUBLIC_API_URL == 'https://jaathiya-vaartalu-studio-app.onrender.com'
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/release.sh admin android "jaathiya-vaartalu-admin-mobile/jv-mobile/android/app/build/outputs/apk/release/app-release.apk"
