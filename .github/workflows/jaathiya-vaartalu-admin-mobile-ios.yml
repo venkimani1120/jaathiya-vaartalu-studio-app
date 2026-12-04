@@ -31,6 +31,9 @@ on:
         default: preview
 env:
   EXPO_PUBLIC_API_URL: ${{ inputs.api_url || 'https://jaathiya-vaartalu-studio-app.onrender.com' }}
+# Releases are made with the workflow's own token
+permissions:
+  contents: write
 jobs:
   ios:
     runs-on: macos-15
@@ -59,9 +62,18 @@ jobs:
             CODE_SIGNING_ALLOWED=NO -quiet
           cd build/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/jv-admin-ios-simulator.zip" *.app
       - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
         with:
           name: jv-admin-ios-simulator
           path: jv-admin-ios-simulator.zip
+      # Only builds of main with the production server become releases (anyone can download those, from the
+      # website's Downloads page); a manual run pointed at another server is not released.
+      - name: Publish as a release (main only)
+        if: github.ref == 'refs/heads/main' && env.EXPO_PUBLIC_API_URL == 'https://jaathiya-vaartalu-studio-app.onrender.com'
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/release.sh admin ios-simulator "jv-admin-ios-simulator.zip"
 
   ios-device:
     # Installable iPhone build, signed on Expo's EAS servers with the credentials stored there (see the top of this file).
@@ -105,6 +117,15 @@ jobs:
           URL=$(node -p "require('./build.json')[0].artifacts.buildUrl")
           curl -sSfL "$URL" -o "$GITHUB_WORKSPACE/jv-admin-ios.ipa"
       - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
         with:
           name: jv-admin-ios-device
           path: jv-admin-ios.ipa
+      # Only builds of main with the production server become releases (anyone can download those, from the
+      # website's Downloads page); a manual run pointed at another server is not released.
+      - name: Publish as a release (main only)
+        if: github.ref == 'refs/heads/main' && env.EXPO_PUBLIC_API_URL == 'https://jaathiya-vaartalu-studio-app.onrender.com'
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/release.sh admin ios "jv-admin-ios.ipa"

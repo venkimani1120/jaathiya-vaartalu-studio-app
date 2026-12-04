@@ -1,0 +1,26 @@
+# Keeps only the build artifacts of main: deletes every artifact made by a run on another branch (feature/* builds
+# and older ones). The mobile workflows no longer upload artifacts outside main, so after the first run this only
+# catches leftovers. Runs every night (02:00 India time) or manually: Actions -> "Delete artifacts of other branches"
+# -> Run workflow. Releases are not touched.
+name: Delete artifacts of other branches
+on:
+  schedule:
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete artifacts not from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.workflow_run.head_branch != "main") | .id')
+          n=0
+          for id in $ids; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" && n=$((n + 1))
+          done
+          echo "Deleted $n artifact(s) from other branches"
